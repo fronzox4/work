@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIGITAL WAVES — Разработка сайтов, проекты и отзывы</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192236;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --border: rgba(148, 163, 184, 0.16);
+      --radius: 16px;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      --wave-1: rgba(99, 102, 241, 0.28);
+      --wave-2: rgba(34, 211, 238, 0.22);
+      --wave-dot: rgba(165, 243, 252, 0.35);
+      --bg-veil: radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.14), transparent 55%),
+                 radial-gradient(circle at 85% 75%, rgba(34, 211, 238, 0.12), transparent 55%);
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #4f46e5;
+      --accent-2: #0891b2;
+      --border: rgba(15, 23, 42, 0.12);
+      --shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+      --wave-1: rgba(79, 70, 229, 0.14);
+      --wave-2: rgba(8, 145, 178, 0.12);
+      --wave-dot: rgba(79, 70, 229, 0.2);
+      --bg-veil: radial-gradient(circle at 20% 15%, rgba(79, 70, 229, 0.08), transparent 55%),
+                 radial-gradient(circle at 85% 75%, rgba(8, 145, 178, 0.08), transparent 55%);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.25s, color 0.25s;
+      overflow-x: hidden;
+    }
+
+    /* Параллакс-фон цифровых волн при скролле */
+    .bg-stage {
+      position: fixed;
+      inset: -14% -6%;
+      z-index: -1;
+      pointer-events: none;
+      background: var(--bg-veil);
+      transform: translate3d(0, 0, 0) scale(1.06);
+      will-change: transform;
+    }
+    .bg-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px; gap: 16px;
+    }
+    .nav-controls { display: flex; align-items: center; gap: 10px; }
+    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 22px; font-size: 0.95rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; transition: color 0.2s ease; }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-weight: 600;
+      font-size: 0.92rem; cursor: pointer; text-decoration: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.2s ease,
+                  background 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    section { padding: 72px 0; }
+    .hero { padding: 84px 0 64px; }
+    .hero-grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 36px; align-items: center; }
+    .tag {
+      display: inline-block; padding: 6px 12px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--accent-2); font-size: 0.82rem; font-weight: 600; margin-bottom: 16px;
+      animation: pulseDot 2.8s ease-in-out infinite;
+    }
+    h1 { font-size: clamp(2rem, 4.4vw, 3.3rem); line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 16px; }
+    h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -0.02em; margin-bottom: 10px; }
+    .lead { color: var(--muted); font-size: 1.05rem; margin-bottom: 24px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .card {
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease,
+                  background 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+    .hero-grid > .card {
+      animation: floatGlow 5.5s ease-in-out infinite;
+    }
+    .project-card-btn {
+      display: block; width: 100%; text-align: left; background: none; border: none;
+      color: inherit; font: inherit; cursor: pointer;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+    .stat-num { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+    .stat-label { font-size: 0.82rem; color: var(--muted); }
+
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .project-thumb {
+      height: 150px; border-radius: 12px; margin-bottom: 16px;
+      display: flex; align-items: flex-end; padding: 14px; font-weight: 700; color: #fff;
+      background-size: cover; overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+    .project-card-btn:hover .project-thumb {
+      transform: scale(1.03);
+      filter: brightness(1.06);
+    }
+    .badge {
+      display: inline-block; font-size: 0.75rem; padding: 4px 10px;
+      border-radius: 999px; background: var(--surface-2); color: var(--muted);
+      margin-right: 6px; margin-top: 10px;
+    }
+    .review-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .stars { color: #fbbf24; letter-spacing: 2px; white-space: nowrap; }
+    .review-author { font-weight: 700; font-size: 0.95rem; }
+    .review-role { color: var(--muted); font-size: 0.82rem; }
+
+    .form-grid { display: grid; gap: 14px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-family: inherit; font-size: 0.95rem;
+      transition: border-color 0.2s ease, background 0.25s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    .calc-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-top: 8px;
+    }
+    .calc-price {
+      font-size: 1.4rem; font-weight: 700; color: var(--accent-2);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+    }
+    .calc-price.is-updated {
+      transform: scale(1.06);
+      color: var(--accent);
+    }
+
+    dialog {
+      margin: auto; max-width: 560px; width: calc(100% - 32px);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); color: var(--text); padding: 24px; box-shadow: var(--shadow);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(3px); }
+    dialog[open] {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; }
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 0.9rem;
+      background: color-mix(in srgb, var(--bg) 75%, transparent); backdrop-filter: blur(8px);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #projectsGrid > .card,
+    #reviewsGrid > .card {
+      animation: cardPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatGlow {
+      0%, 100% { transform: translateY(0); box-shadow: var(--shadow); }
+      50% { transform: translateY(-5px); box-shadow: 0 22px 46px rgba(99, 102, 241, 0.22); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(34, 211, 238, 0); }
+    }
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+      .bg-stage { transform: none !important; }
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-stage" id="bgParallax" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="dwGrid" width="72" height="72" patternUnits="userSpaceOnUse">
+          <circle cx="36" cy="36" r="1.35" fill="var(--wave-dot)" />
+        </pattern>
+      </defs>
+      <rect width="1440" height="900" fill="url(#dwGrid)" />
+      <path d="M-80 230 C 220 90, 480 390, 780 240 C 1080 90, 1280 330, 1520 210 L 1520 920 L -80 920 Z" fill="var(--wave-1)" />
+      <path d="M-80 430 C 260 580, 540 270, 860 440 C 1140 580, 1320 340, 1520 460 L 1520 920 L -80 920 Z" fill="var(--wave-2)" />
+      <path d="M-80 650 C 300 500, 620 790, 960 610 C 1200 490, 1360 690, 1520 600" fill="none" stroke="var(--wave-2)" stroke-width="2" />
+    </svg>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <div class="brand">DIGITAL <span>WAVES</span></div>
+      <nav class="nav-links" id="mainNav">
+        <a href="#projects" data-i18n="navProjects">Проекты</a>
+        <a href="#reviews" data-i18n="navReviews">Отзывы</a>
+        <a href="#contact" data-i18n="navContact">Заказать сайт</a>
+      </nav>
+      <div class="nav-controls">
+        <select id="langSelect" aria-label="Language" style="width:auto; padding:8px 12px;">
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+          <option value="tj">TJ</option>
+        </select>
+        <button class="btn" id="themeToggle" type="button" aria-pressed="false">Тема</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="tag" data-i18n="tag">DIGITAL WAVES • Веб-разработка под ключ</span>
+          <h1 data-i18n="heroTitle">Создаем сайты для бизнеса, который растет</h1>
+          <p class="lead" data-i18n="heroLead">
+            Разрабатываем сайты и каталоги для кафе, продуктовых супермаркетов, магазинов одежды и стоматологических клиник.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#contact" data-i18n="orderBtn">Заказать сайт</a>
+            <a class="btn" href="#projects" data-i18n="projectsBtn">Смотреть проекты</a>
+            <a class="btn" href="#reviews" data-i18n="reviewsBtn">Отзывы</a>
+          </div>
+          <div class="stats">
+            <div class="card">
+              <div class="stat-num" id="projectsCount">4</div>
+              <div class="stat-label" data-i18n="statProjects">кейсов в портфолио</div>
+            </div>
+            <div class="card">
+              <div class="stat-num" id="avgRating">4.7 ★</div>
+              <div class="stat-label" data-i18n="statRating">средняя оценка</div>
+            </div>
+            <div class="card">
+              <div class="stat-num" data-i18n="statDaysVal">от 5 дней</div>
+              <div class="stat-label" data-i18n="statDaysLabel">срок запуска</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom: 10px;" data-i18n="directionsTitle">Направления DIGITAL WAVES</h3>
+          <p class="lead" style="font-size: 0.95rem; margin-bottom: 16px;" data-i18n="directionsLead">
+            Готовые решения с учетом специфики каждого бизнеса:
+          </p>
+          <ul id="directionsList" style="list-style: none; display: grid; gap: 10px; font-size: 0.95rem;"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="projectsTitle">Наши проекты</h2>
+            <p class="lead" style="margin-bottom: 0;" data-i18n="projectsSub">Выберите направление или нажмите на карточку для просмотра деталей</p>
+          </div>
+          <div class="filters" id="projectFilters">
+            <button class="btn filter-btn active" data-filter="all">Все</button>
+            <button class="btn filter-btn" data-filter="cafe">Кафе</button>
+            <button class="btn filter-btn" data-filter="supermarket">Супермаркеты</button>
+            <button class="btn filter-btn" data-filter="clothing">Одежда</button>
+            <button class="btn filter-btn" data-filter="dental">Зубные клиники</button>
+          </div>
+        </div>
+        <div class="grid-3" id="projectsGrid"></div>
+      </div>
+    </section>
+
+    <section id="reviews">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="reviewsTitle">Отзывы клиентов</h2>
+            <p class="lead" style="margin-bottom: 0;" data-i18n="reviewsSub">Оценки от 1 до 5 звезд — оставьте свой отзыв о работе DIGITAL WAVES</p>
+          </div>
+        </div>
+        <div class="grid-3" id="reviewsGrid" style="margin-bottom: 28px;"></div>
+
+        <div class="card" style="max-width: 640px;">
+          <h3 style="margin-bottom: 12px;" data-i18n="leaveReviewTitle">Оставить отзыв</h3>
+          <form class="form-grid" id="reviewForm">
+            <div class="grid-2">
+              <input type="text" id="revName" required />
+              <input type="text" id="revRole" required />
+            </div>
+            <select id="revRating"></select>
+            <textarea id="revText" required></textarea>
+            <button class="btn btn-primary" type="submit" data-i18n="publishReviewBtn">Опубликовать отзыв</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container grid-2">
+        <div class="card">
+          <h2 style="margin-bottom: 8px;" data-i18n="calcTitle">Расчет стоимости в сомони</h2>
+          <p class="lead" style="font-size: 0.95rem;" data-i18n="calcSub">Выберите тип проекта и дополнительные функции, чтобы узнать ориентир в сомони.</p>
+          <div class="form-grid">
+            <select id="calcType"></select>
+            <label style="display:flex; gap:8px; align-items:center; font-size:0.92rem;">
+              <input type="checkbox" id="calcBooking" style="width:auto;" />
+              <span data-i18n="optBooking">Онлайн-запись / форма заказа доставки (+800 смн)</span>
+            </label>
+            <label style="display:flex; gap:8px; align-items:center; font-size:0.92rem;">
+              <input type="checkbox" id="calcBot" style="width:auto;" />
+              <span data-i18n="optBot">Уведомления в Telegram о новых заказах/записях (+700 смн)</span>
+            </label>
+            <div class="calc-box">
+              <div class="stat-label" data-i18n="calcEstimateLabel">Ориентировочная стоимость</div>
+              <div class="calc-price" id="calcTotal">2 500 смн</div>
+              <div class="stat-label" id="calcDays">Срок: 5-7 дней</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom: 8px;" data-i18n="leadTitle">Заказать сайт в DIGITAL WAVES</h2>
+          <p class="lead" style="font-size: 0.95rem;" data-i18n="leadSub">Укажите направление вашего бизнеса и контакты — свяжемся для обсуждения проекта.</p>
+          <form class="form-grid" id="leadForm">
+            <input type="text" id="leadName" required />
+            <input type="text" id="leadPhone" required />
+            <select id="leadNiche" required></select>
+            <textarea id="leadDesc" required></textarea>
+            <button class="btn btn-primary" type="submit" data-i18n="submitLeadBtn">Оформить заказ сайта</button>
+            <p id="leadStatus" style="font-size:0.9rem; color:var(--accent-2);"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="projectModal">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button class="btn" id="closeModal" type="button" data-i18n="closeBtn">Закрыть</button>
+    </div>
+    <p id="modalDesc" class="lead" style="font-size:0.95rem;"></p>
+    <p style="margin-bottom:10px;"><strong id="modalResultLabel">Результат:</strong> <span id="modalResult"></span></p>
+    <div id="modalTags"></div>
+  </dialog>
+
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <span data-i18n="footerCopy">© 2026 DIGITAL WAVES — Разработка веб-сайтов</span>
+      <span data-i18n="footerSectors">Кафе • Супермаркеты • Одежда • Зубные клиники</span>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEYS = {
+      reviews: "digital_waves_reviews_v1",
+      lang: "digital_waves_lang_v1",
+      theme: "digital_waves_theme_v1"
+    };
+
+    const ADDON_PRICES = {
+      booking: 800,
+      bot: 700
+    };
+
+    const PROJECT_META = [
+      { category: "cafe", gradient: "linear-gradient(135deg, #d97706, #ea580c)" },
+      { category: "supermarket", gradient: "linear-gradient(135deg, #059669, #10b981)" },
+      { category: "clothing", gradient: "linear-gradient(135deg, #7c3aed, #db2777)" },
+      { category: "dental", gradient: "linear-gradient(135deg, #0284c7, #22d3ee)" }
+    ];
+
+    const DEFAULT_REVIEWS = [
+      {
+        name: "Рустам Каримов",
+        role: "Владелец кафе",
+        rating: 5,
+        text: "DIGITAL WAVES сделали удобное меню с фото блюд. Гости быстро смотрят позиции и оформляют заказ."
+      },
+      {
+        name: "Нигора Рахимова",
+        role: "Магазин одежды",
+        rating: 5,
+        text: "Отлично оформили каталог по коллекциям и размерам. Клиентам стало проще выбирать вещи."
+      },
+      {
+        name: "Фарход Назаров",
+        role: "Зубная клиника",
+        rating: 4,
+        text: "Хороший сайт с услугами, врачами и формой записи. Постепенно добавляем новые разделы по мере роста клиники."
+      }
+    ];
+
+    const TRANSLATIONS = {
+      ru: {
+        pageTitle: "DIGITAL WAVES — Разработка сайтов, проекты и отзывы",
+        navProjects: "Проекты",
+        navReviews: "Отзывы",
+        navContact: "Заказать сайт",
+        themeLight: "Светлая",
+        themeDark: "Тёмная",
+        tag: "DIGITAL WAVES • Веб-разработка под ключ",
+        heroTitle: "Создаем сайты для бизнеса, который растет",
+        heroLead: "Разрабатываем сайты и каталоги для кафе, продуктовых супермаркетов, магазинов одежды и стоматологических клиник.",
+        orderBtn: "Заказать сайт",
+        projectsBtn: "Смотреть проекты",
+        reviewsBtn: "Отзывы",
+        statProjects: "кейсов в портфолио",
+        statRating: "средняя оценка",
+        statDaysVal: "от 5 дней",
+        statDaysLabel: "срок запуска",
+        directionsTitle: "Направления DIGITAL WAVES",
+        directionsLead: "Готовые решения с учетом специфики каждого бизнеса:",
+        directions: [
+          "<strong>Кафе и рестораны</strong> — меню, фото блюд, доставка и бронь столиков",
+          "<strong>Продуктовые магазины и супермаркеты</strong> — каталоги, акции и корзина",
+          "<strong>Магазины одежды</strong> — карточки размеров, коллекции и подбор образов",
+          "<strong>Зубные клиники</strong> — врачи, прайс, услуги и запись на прием"
+        ],
+        projectsTitle: "Наши проекты",
+        projectsSub: "Выберите направление или нажмите на карточку для просмотра деталей",
+        filters: { all: "Все", cafe: "Кафе", supermarket: "Супермаркеты", clothing: "Одежда", dental: "Зубные клиники" },
+        reviewsTitle: "Отзывы клиентов",
+        reviewsSub: "Оценки от 1 до 5 звезд — оставьте свой отзыв о работе DIGITAL WAVES",
+        leaveReviewTitle: "Оставить отзыв",
+        revNamePh: "Ваше имя",
+        revRolePh: "Направление (например, Кафе или Клиника)",
+        revTextPh: "Поделитесь впечатлением о сайте и работе с DIGITAL WAVES",
+        publishReviewBtn: "Опубликовать отзыв",
+        starsOptions: [
+          "★★★★★ — 5 звезд",
+          "★★★★☆ — 4 звезды",
+          "★★★☆☆ — 3 звезды",
+          "★★☆☆☆ — 2 звезды",
+          "★☆☆☆☆ — 1 звезда"
+        ],
+        calcTitle: "Расчет стоимости в сомони",
+        calcSub: "Выберите тип проекта и дополнительные функции, чтобы узнать ориентир в сомони.",
+        calcTypes: [
+          { value: "2500", days: "5-7 дней", label: "Сайт для кафе / визитка клиники (от 2 500 смн)" },
+          { value: "4800", days: "10-14 дней", label: "Магазин одежды с каталогом и корзиной (от 4 800 смн)" },
+          { value: "6500", days: "2-3 недели", label: "Продуктовый магазин / супермаркет онлайн (от 6 500 смн)" }
+        ],
+        optBooking: "Онлайн-запись / форма заказа доставки (+800 смн)",
+        optBot: "Уведомления в Telegram о новых заказах/записях (+700 смн)",
+        calcEstimateLabel: "Ориентировочная стоимость",
+        currency: "смн",
+        daysPrefix: "Срок:",
+        leadTitle: "Заказать сайт в DIGITAL WAVES",
+        leadSub: "Укажите направление вашего бизнеса и контакты — свяжемся для обсуждения проекта.",
+        leadNamePh: "Ваше имя",
+        leadPhonePh: "Телефон или Telegram",
+        leadNichePh: "Выберите сферу бизнеса",
+        leadNiches: [
+          { value: "Кафе", label: "Кафе / ресторан" },
+          { value: "Продуктовый магазин / супермаркет", label: "Продуктовый магазин / супермаркет" },
+          { value: "Магазин одежды", label: "Магазин одежды" },
+          { value: "Зубная клиника", label: "Зубная клиника" },
+          { value: "Другое", label: "Другой проект" }
+        ],
+        leadDescPh: "Что должно быть на сайте: меню, каталог товаров, прайс, запись к врачу, доставка?",
+        submitLeadBtn: "Оформить заказ сайта",
+        leadSuccess: (name, niche, total, extras) =>
+          `Заявка от ${name} (${niche}, ориентир ${total}${extras ? `, доп. опции: ${extras}` : ""}) принята на странице DIGITAL WAVES. Подключите Telegram-бот или форму приема заявок, чтобы получать заказы напрямую.`,
+        extraBooking: "онлайн-запись/доставка",
+        extraBot: "Telegram-уведомления",
+        closeBtn: "Закрыть",
+        resultLabel: "Результат:",
+        footerCopy: "© 2026 DIGITAL WAVES — Разработка веб-сайтов",
+        footerSectors: "Кафе • Супермаркеты • Одежда • Зубные клиники",
+        projects: [
+          {
+            title: "Кофейня и бистро «Утро»",
+            short: "Интерактивное меню с фильтрами по блюдам, акциями дня и быстрым заказом.",
+            result: "Увеличилось число заказов на самовывоз и броней столов через сайт.",
+            tags: ["Кафе", "Меню", "Адаптив"]
+          },
+          {
+            title: "Супермаркет «Свежий Ряд»",
+            short: "Каталог продуктов по отделам, весовые товары, корзина и оформление доставки.",
+            result: "Покупатели стали быстрее собирать корзину с телефона и оформлять заказы онлайн.",
+            tags: ["Супермаркет", "Каталог", "Доставка"]
+          },
+          {
+            title: "Бутик одежды «Forma»",
+            short: "Витрина коллекций, выбор размеров и цветов, быстрая заявка в мессенджер.",
+            result: "Удобный просмотр новинок на смартфонах повысил вовлеченность посетителей.",
+            tags: ["Магазин одежды", "Размеры", "Каталог"]
+          },
+          {
+            title: "Стоматология «DentaSmile»",
+            short: "Описание услуг лечения и имплантации, карточки врачей, прайс и запись на прием.",
+            result: "Пациенты легко записываются на консультацию и заранее видят перечень услуг.",
+            tags: ["Зубная клиника", "Запись на прием", "Прайс"]
+          }
+        ]
+      },
+      en: {
+        pageTitle: "DIGITAL WAVES — Web Development, Projects & Reviews",
+        navProjects: "Projects",
+        navReviews: "Reviews",
+        navContact: "Order a Website",
+        themeLight: "Light",
+        themeDark: "Dark",
+        tag: "DIGITAL WAVES • Turnkey Web Development",
+        heroTitle: "We build websites for growing businesses",
+        heroLead: "We build websites and catalogs for cafes, supermarkets, clothing stores, and dental clinics.",
+        orderBtn: "Order a Website",
+        projectsBtn: "View Projects",
+        reviewsBtn: "Reviews",
+        statProjects: "portfolio cases",
+        statRating: "average rating",
+        statDaysVal: "from 5 days",
+        statDaysLabel: "launch timeline",
+        directionsTitle: "DIGITAL WAVES Focus Areas",
+        directionsLead: "Tailored solutions built for each business type:",
+        directions: [
+          "<strong>Cafes & Restaurants</strong> — menus, dish photos, delivery, and table booking",
+          "<strong>Grocery Stores & Supermarkets</strong> — catalogs, promotions, and shopping cart",
+          "<strong>Clothing Stores</strong> — size selectors, collections, and outfit looks",
+          "<strong>Dental Clinics</strong> — doctors, pricing, treatments, and appointment booking"
+        ],
+        projectsTitle: "Our Projects",
+        projectsSub: "Filter by industry or click a card to view project details",
+        filters: { all: "All", cafe: "Cafes", supermarket: "Supermarkets", clothing: "Clothing", dental: "Dental Clinics" },
+        reviewsTitle: "Client Reviews",
+        reviewsSub: "Ratings from 1 to 5 stars — leave a review about working with DIGITAL WAVES",
+        leaveReviewTitle: "Leave a Review",
+        revNamePh: "Your name",
+        revRolePh: "Industry (e.g., Cafe or Dental Clinic)",
+        revTextPh: "Share your experience with the website and working with DIGITAL WAVES",
+        publishReviewBtn: "Publish Review",
+        starsOptions: [
+          "★★★★★ — 5 stars",
+          "★★★★☆ — 4 stars",
+          "★★★☆☆ — 3 stars",
+          "★★☆☆☆ — 2 stars",
+          "★☆☆☆☆ — 1 star"
+        ],
+        calcTitle: "Cost Estimate in Somoni",
+        calcSub: "Select a project type and add-ons to estimate cost in Tajik somoni (TJS).",
+        calcTypes: [
+          { value: "2500", days: "5-7 days", label: "Cafe website / clinic landing (from 2,500 TJS)" },
+          { value: "4800", days: "10-14 days", label: "Clothing store with catalog & cart (from 4,800 TJS)" },
+          { value: "6500", days: "2-3 weeks", label: "Online grocery / supermarket (from 6,500 TJS)" }
+        ],
+        optBooking: "Online booking / delivery order form (+800 TJS)",
+        optBot: "Telegram alerts for new orders/bookings (+700 TJS)",
+        calcEstimateLabel: "Estimated Cost",
+        currency: "TJS",
+        daysPrefix: "Timeline:",
+        leadTitle: "Order a Website from DIGITAL WAVES",
+        leadSub: "Share your business sector and contact details — we will reach out to discuss your project.",
+        leadNamePh: "Your name",
+        leadPhonePh: "Phone or Telegram",
+        leadNichePh: "Select business sector",
+        leadNiches: [
+          { value: "Кафе", label: "Cafe / Restaurant" },
+          { value: "Продуктовый магазин / супермаркет", label: "Grocery Store / Supermarket" },
+          { value: "Магазин одежды", label: "Clothing Store" },
+          { value: "Зубная клиника", label: "Dental Clinic" },
+          { value: "Другое", label: "Other Project" }
+        ],
+        leadDescPh: "What should be on the site: menu, product catalog, pricing, doctor booking, delivery?",
+        submitLeadBtn: "Submit Website Request",
+        leadSuccess: (name, niche, total, extras) =>
+          `Request from ${name} (${niche}, estimate ${total}${extras ? `, add-ons: ${extras}` : ""}) recorded on DIGITAL WAVES. Connect a Telegram bot or form endpoint to receive inquiries directly.`,
+        extraBooking: "booking/delivery",
+        extraBot: "Telegram alerts",
+        closeBtn: "Close",
+        resultLabel: "Outcome:",
+        footerCopy: "© 2026 DIGITAL WAVES — Web Development",
+        footerSectors: "Cafes • Supermarkets • Clothing • Dental Clinics",
+        projects: [
+          {
+            title: "Utro Coffee & Bistro",
+            short: "Interactive menu with dish filters, daily specials, and quick ordering.",
+            result: "Increased pickup orders and table reservations through the website.",
+            tags: ["Cafe", "Menu", "Responsive"]
+          },
+          {
+            title: "Svezhiy Ryad Supermarket",
+            short: "Department grocery catalog, weighted items, cart, and delivery checkout.",
+            result: "Shoppers build carts faster on mobile and place orders online.",
+            tags: ["Supermarket", "Catalog", "Delivery"]
+          },
+          {
+            title: "Forma Clothing Boutique",
+            short: "Collection showcase, size and color selection, quick messenger inquiry.",
+            result: "Mobile-friendly browsing increased visitor engagement.",
+            tags: ["Clothing", "Sizes", "Catalog"]
+          },
+          {
+            title: "DentaSmile Dental Clinic",
+            short: "Treatment and implant info, doctor profiles, pricing, and appointment booking.",
+            result: "Patients book consultations easily and review services in advance.",
+            tags: ["Dental Clinic", "Booking", "Pricing"]
+          }
+        ]
+      },
+      tj: {
+        pageTitle: "DIGITAL WAVES — Сохтани сайтҳо, лоиҳаҳо ва тақризҳо",
+        navProjects: "Лоиҳаҳо",
+        navReviews: "Тақризҳо",
+        navContact: "Фармоиши сайт",
+        themeLight: "Равшан",
+        themeDark: "Торик",
+        tag: "DIGITAL WAVES • Сохтани сайтҳо ба таври калидӣ",
+        heroTitle: "Барои тиҷорати рушдкунанда сайт месозем",
+        heroLead: "Барои қаҳвахонаҳо, супермаркетҳо, мағозаҳои либос ва дармонгоҳҳои стоматологӣ сайт ва каталог таҳия мекунем.",
+        orderBtn: "Фармоиши сайт",
+        projectsBtn: "Дидани лоиҳаҳо",
+        reviewsBtn: "Тақризҳо",
+        statProjects: "лоиҳа дар портфолио",
+        statRating: "баҳои миёна",
+        statDaysVal: "аз 5 рӯз",
+        statDaysLabel: "мӯҳлати омодашавӣ",
+        directionsTitle: "Самтҳои DIGITAL WAVES",
+        directionsLead: "Ҳалли омода бо назардошти хусусияти ҳар як тиҷорат:",
+        directions: [
+          "<strong>Қаҳвахона ва тарабхонаҳо</strong> — меню, акси хӯрокҳо, расонидан ва бандкунии миз",
+          "<strong>Мағозаҳои хӯрокворӣ ва супермаркетҳо</strong> — каталог, тахфифҳо ва сабад",
+          "<strong>Мағозаҳои либос</strong> — интихоби андоза, коллексияҳо ва тарзи пӯшиш",
+          "<strong>Клиникаҳои дандонпизишкӣ</strong> — табибон, нархнома, хизматрасонӣ ва сабти қабул"
+        ],
+        projectsTitle: "Лоиҳаҳои мо",
+        projectsSub: "Самтро интихоб кунед ё барои дидани тафсилот рӯи корт пахш намоед",
+        filters: { all: "Ҳама", cafe: "Қаҳвахона", supermarket: "Супермаркетҳо", clothing: "Либос", dental: "Стоматология" },
+        reviewsTitle: "Тақризи муштариён",
+        reviewsSub: "Баҳо аз 1 то 5 ситора — тақризи худро дар бораи DIGITAL WAVES гузоред",
+        leaveReviewTitle: "Гузоштани тақриз",
+        revNamePh: "Номи шумо",
+        revRolePh: "Самт (масалан, Қаҳвахона ё Клиника)",
+        revTextPh: "Андешаи худро дар бораи сайт ва ҳамкорӣ бо DIGITAL WAVES нависед",
+        publishReviewBtn: "Нашри тақриз",
+        starsOptions: [
+          "★★★★★ — 5 ситора",
+          "★★★★☆ — 4 ситора",
+          "★★★☆☆ — 3 ситора",
+          "★★☆☆☆ — 2 ситора",
+          "★☆☆☆☆ — 1 ситора"
+        ],
+        calcTitle: "Ҳисоби арзиш бо сомонӣ",
+        calcSub: "Навъи лоиҳа ва имконоти иловагиро интихоб кунед, то нархи тахминӣ бо сомонӣ маълум шавад.",
+        calcTypes: [
+          { value: "2500", days: "5-7 рӯз", label: "Сайт барои қаҳвахона / саҳифаи клиника (аз 2 500 смн)" },
+          { value: "4800", days: "10-14 рӯз", label: "Мағозаи либос бо каталог ва сабад (аз 4 800 смн)" },
+          { value: "6500", days: "2-3 ҳафта", label: "Мағозаи хӯрокворӣ / супермаркети онлайн (аз 6 500 смн)" }
+        ],
+        optBooking: "Сабти онлайн / шакли фармоиши расонидан (+800 смн)",
+        optBot: "Огоҳинома дар Telegram оид ба фармоиш/сабтҳои нав (+700 смн)",
+        calcEstimateLabel: "Арзиши тахминӣ",
+        currency: "смн",
+        daysPrefix: "Мӯҳлат:",
+        leadTitle: "Фармоиши сайт дар DIGITAL WAVES",
+        leadSub: "Самти тиҷорат ва тамосҳои худро нависед — барои муҳокимаи лоиҳа тамос мегирем.",
+        leadNamePh: "Номи шумо",
+        leadPhonePh: "Телефон ё Telegram",
+        leadNichePh: "Соҳаи тиҷоратро интихоб кунед",
+        leadNiches: [
+          { value: "Кафе", label: "Қаҳвахона / тарабхона" },
+          { value: "Продуктовый магазин / супермаркет", label: "Мағозаи хӯрокворӣ / супермаркет" },
+          { value: "Магазин одежды", label: "Мағозаи либос" },
+          { value: "Зубная клиника", label: "Клиникаи дандонпизишкӣ" },
+          { value: "Другое", label: "Лоиҳаи дигар" }
+        ],
+        leadDescPh: "Дар сайт чӣ бояд бошад: меню, каталоги мол, нархнома, сабти назди табиб, расонидан?",
+        submitLeadBtn: "Расмикунии фармоиш",
+        leadSuccess: (name, niche, total, extras) =>
+          `Дархост аз ${name} (${niche}, тахмин ${total}${extras ? `, иловаҳо: ${extras}` : ""}) дар саҳифаи DIGITAL WAVES қабул шуд. Барои гирифтани мустақими фармоишҳо Telegram-бот ё шакли қабулро пайваст кунед.`,
+        extraBooking: "сабти онлайн/расонидан",
+        extraBot: "огоҳии Telegram",
+        closeBtn: "Пӯшидан",
+        resultLabel: "Натиҷа:",
+        footerCopy: "© 2026 DIGITAL WAVES — Таҳияи веб-сайтҳо",
+        footerSectors: "Қаҳвахона • Супермаркетҳо • Либос • Клиникаҳои дандонпизишкӣ",
+        projects: [
+          {
+            title: "Қаҳвахона ва бистро «Утро»",
+            short: "Менюи интерактивӣ бо филтри хӯрокҳо, тахфифҳои рӯз ва фармоиши зуд.",
+            result: "Шумораи фармоишҳои худгирӣ ва бандкунии миз тавассути сайт афзуд.",
+            tags: ["Қаҳвахона", "Меню", "Мобилӣ"]
+          },
+          {
+            title: "Супермаркети «Свежий Ряд»",
+            short: "Каталоги маҳсулот аз рӯи бахшҳо, сабад ва расмикунии расонидан.",
+            result: "Харидорон сабадро дар телефон зудтар ҷамъ мекунанд ва онлайн фармоиш медиҳанд.",
+            tags: ["Супермаркет", "Каталог", "Расонидан"]
+          },
+          {
+            title: "Мағозаи либоси «Forma»",
+            short: "Намоиши коллексияҳо, интихоби андоза ва ранг, дархости зуд дар паёмрасон.",
+            result: "Дидани қулайи навгониҳо дар смартфон фаъолияти корбаронро боло бурд.",
+            tags: ["Либос", "Андозаҳо", "Каталог"]
+          },
+          {
+            title: "Клиникаи дандонпизишкии «DentaSmile»",
+            short: "Маълумоти табобат ва имплантатсия, табибон, нархнома ва сабти қабул.",
+            result: "Беморон ба машварат ба осонӣ сабт мешаванд ва хизматрасониҳоро пешакӣ мебинанд.",
+            tags: ["Стоматология", "Сабти қабул", "Нархнома"]
+          }
+        ]
+      }
+    };
+
+    const state = {
+      lang: TRANSLATIONS[localStorage.getItem(STORAGE_KEYS.lang)] ? localStorage.getItem(STORAGE_KEYS.lang) : "ru",
+      activeFilter: "all"
+    };
+
+    const dom = {
+      bgParallax: document.getElementById("bgParallax"),
+      langSelect: document.getElementById("langSelect"),
+      themeToggle: document.getElementById("themeToggle"),
+      directionsList: document.getElementById("directionsList"),
+      projectFilters: document.getElementById("projectFilters"),
+      projectsGrid: document.getElementById("projectsGrid"),
+      projectsCount: document.getElementById("projectsCount"),
+      reviewsGrid: document.getElementById("reviewsGrid"),
+      avgRating: document.getElementById("avgRating"),
+      reviewForm: document.getElementById("reviewForm"),
+      revName: document.getElementById("revName"),
+      revRole: document.getElementById("revRole"),
+      revRating: document.getElementById("revRating"),
+      revText: document.getElementById("revText"),
+      calcType: document.getElementById("calcType"),
+      calcBooking: document.getElementById("calcBooking"),
+      calcBot: document.getElementById("calcBot"),
+      calcTotal: document.getElementById("calcTotal"),
+      calcDays: document.getElementById("calcDays"),
+      leadForm: document.getElementById("leadForm"),
+      leadName: document.getElementById("leadName"),
+      leadPhone: document.getElementById("leadPhone"),
+      leadNiche: document.getElementById("leadNiche"),
+      leadDesc: document.getElementById("leadDesc"),
+      leadStatus: document.getElementById("leadStatus"),
+      projectModal: document.getElementById("projectModal"),
+      closeModal: document.getElementById("closeModal"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalDesc: document.getElementById("modalDesc"),
+      modalResultLabel: document.getElementById("modalResultLabel"),
+      modalResult: document.getElementById("modalResult"),
+      modalTags: document.getElementById("modalTags")
+    };
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[char]));
+    }
+
+    function loadSavedReviews() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.reviews) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveReview(review) {
+      const saved = loadSavedReviews();
+      saved.push(review);
+      localStorage.setItem(STORAGE_KEYS.reviews, JSON.stringify(saved));
+    }
+
+    function getAllReviews() {
+      return [...DEFAULT_REVIEWS, ...loadSavedReviews()];
+    }
+
+    function getLocalizedProjects() {
+      return TRANSLATIONS[state.lang].projects.map((project, index) => ({
+        ...project,
+        index,
+        category: PROJECT_META[index].category,
+        gradient: PROJECT_META[index].gradient
+      }));
+    }
+
+    function formatStars(rating) {
+      const score = Math.max(1, Math.min(5, Number(rating) || 5));
+      return `${"★".repeat(score)}${"☆".repeat(5 - score)}`;
+    }
+
+    function openProjectModal(project) {
+      if (!project) return;
+      dom.modalTitle.textContent = project.title;
+      dom.modalDesc.textContent = project.short;
+      dom.modalResult.textContent = project.result;
+      dom.modalTags.innerHTML = project.tags.map(tag => `<span class="badge">${escapeHtml(tag)}</span>`).join("");
+      dom.projectModal.showModal();
+    }
+
+    function renderProjects() {
+      const allProjects = getLocalizedProjects();
+      const visibleProjects = state.activeFilter === "all"
+        ? allProjects
+        : allProjects.filter(project => project.category === state.activeFilter);
+
+      dom.projectsGrid.innerHTML = visibleProjects.map(project => `
+        <article class="card">
+          <button type="button" class="project-card-btn" data-index="${project.index}">
+            <div class="project-thumb" style="background:${escapeHtml(project.gradient)}">${escapeHtml(project.title)}</div>
+            <p style="color:var(--muted); font-size:0.93rem;">${escapeHtml(project.short)}</p>
+            <div>${project.tags.map(tag => `<span class="badge">${escapeHtml(tag)}</span>`).join("")}</div>
+          </button>
+        </article>
+      `).join("");
+
+      dom.projectsCount.textContent = String(allProjects.length);
+
+      dom.projectsGrid.querySelectorAll(".project-card-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openProjectModal(allProjects[Number(btn.dataset.index)]);
+        });
+      });
+    }
+
+    function renderReviews() {
+      const reviews = getAllReviews();
+      dom.reviewsGrid.innerHTML = reviews.map(review => `
+        <article class="card">
+          <div class="review-top">
+            <div>
+              <div class="review-author">${escapeHtml(review.name)}</div>
+              <div class="review-role">${escapeHtml(review.role)}</div>
+            </div>
+            <div class="stars">${formatStars(review.rating)}</div>
+          </div>
+          <p style="font-size:0.93rem; color:var(--muted);">${escapeHtml(review.text)}</p>
+        </article>
+      `).join("");
+
+      const average = reviews.length
+        ? (reviews.reduce((sum, item) => sum + Number(item.rating || 0), 0) / reviews.length).toFixed(1)
+        : "0.0";
+      dom.avgRating.textContent = `${average} ★`;
+    }
+
+    function syncThemeButton() {
+      const t = TRANSLATIONS[state.lang];
+      const isDark = document.documentElement.dataset.theme === "dark";
+      dom.themeToggle.textContent = isDark ? t.themeLight : t.themeDark;
+      dom.themeToggle.setAttribute("aria-pressed", String(!isDark));
+    }
+
+    function pulseCalculatorPrice() {
+      dom.calcTotal.classList.remove("is-updated");
+      void dom.calcTotal.offsetWidth;
+      dom.calcTotal.classList.add("is-updated");
+    }
+
+    function updateCalculator(animatePrice = true) {
+      const t = TRANSLATIONS[state.lang];
+      const basePrice = Number(dom.calcType.value || 2500);
+      const days = dom.calcType.selectedOptions[0]?.dataset.days || "5-7 дней";
+      const bookingPrice = dom.calcBooking.checked ? ADDON_PRICES.booking : 0;
+      const botPrice = dom.calcBot.checked ? ADDON_PRICES.bot : 0;
+      const total = basePrice + bookingPrice + botPrice;
+
+      dom.calcTotal.textContent = `${total.toLocaleString("ru-RU")} ${t.currency}`;
+      dom.calcDays.textContent = `${t.daysPrefix} ${days}`;
+      if (animatePrice) pulseCalculatorPrice();
+    }
+
+    function applyTranslations() {
+      const t = TRANSLATIONS[state.lang];
+      document.documentElement.lang = state.lang;
+      document.title = t.pageTitle;
+      dom.langSelect.value = state.lang;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (t[key]) el.textContent = t[key];
+      });
+
+      dom.directionsList.innerHTML = t.directions.map(item => `<li>• ${item}</li>`).join("");
+
+      dom.projectFilters.querySelectorAll(".filter-btn").forEach(btn => {
+        const label = t.filters[btn.dataset.filter];
+        if (label) btn.textContent = label;
+      });
+
+      dom.revName.placeholder = t.revNamePh;
+      dom.revRole.placeholder = t.revRolePh;
+      dom.revText.placeholder = t.revTextPh;
+
+      const prevRating = dom.revRating.value || "5";
+      dom.revRating.innerHTML = [5, 4, 3, 2, 1]
+        .map((val, idx) => `<option value="${val}">${escapeHtml(t.starsOptions[idx])}</option>`)
+        .join("");
+      dom.revRating.value = prevRating;
+
+      const prevCalcValue = dom.calcType.value || "2500";
+      dom.calcType.innerHTML = t.calcTypes
+        .map(opt => `<option value="${escapeHtml(opt.value)}" data-days="${escapeHtml(opt.days)}">${escapeHtml(opt.label)}</option>`)
+        .join("");
+      dom.calcType.value = prevCalcValue;
+
+      dom.leadName.placeholder = t.leadNamePh;
+      dom.leadPhone.placeholder = t.leadPhonePh;
+      dom.leadDesc.placeholder = t.leadDescPh;
+
+      const prevNiche = dom.leadNiche.value;
+      dom.leadNiche.innerHTML =
+        `<option value="" disabled ${!prevNiche ? "selected" : ""}>${escapeHtml(t.leadNichePh)}</option>` +
+        t.leadNiches.map(niche => `<option value="${escapeHtml(niche.value)}">${escapeHtml(niche.label)}</option>`).join("");
+      if (prevNiche) dom.leadNiche.value = prevNiche;
+
+      dom.modalResultLabel.textContent = t.resultLabel;
+
+      syncThemeButton();
+      renderProjects();
+      updateCalculator(false);
+    }
+
+    function initScrollParallax() {
+      if (!dom.bgParallax) return;
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (prefersReduced) return;
+
+      let ticking = false;
+      const updateParallax = () => {
+        const y = window.scrollY || 0;
+        const offsetY = Math.max(-90, Math.min(90, -y * 0.14));
+        const offsetX = Math.sin(y * 0.0025) * 18;
+        dom.bgParallax.style.transform = `translate3d(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px, 0) scale(1.07)`;
+        ticking = false;
+      };
+
+      window.addEventListener("scroll", () => {
+        if (!ticking) {
+          window.requestAnimationFrame(updateParallax);
+          ticking = true;
+        }
+      }, { passive: true });
+    }
+
+    function initScrollReveal() {
+      const targets = document.querySelectorAll("section .container, footer .container");
+      targets.forEach(el => el.classList.add("reveal"));
+
+      if (!("IntersectionObserver" in window)) {
+        targets.forEach(el => el.classList.add("is-visible"));
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+      );
+
+      targets.forEach(el => observer.observe(el));
+    }
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    }
+
+    function bindEvents() {
+      dom.langSelect.addEventListener("change", event => {
+        state.lang = TRANSLATIONS[event.target.value] ? event.target.value : "ru";
+        localStorage.setItem(STORAGE_KEYS.lang, state.lang);
+        applyTranslations();
+      });
+
+      dom.themeToggle.addEventListener("click", () => {
+        const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = nextTheme;
+        localStorage.setItem(STORAGE_KEYS.theme, nextTheme);
+        syncThemeButton();
+      });
+
+      dom.projectFilters.addEventListener("click", event => {
+        const btn = event.target.closest(".filter-btn");
+        if (!btn) return;
+        dom.projectFilters.querySelectorAll(".filter-btn").forEach(item => item.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeFilter = btn.dataset.filter;
+        renderProjects();
+      });
+
+      dom.closeModal.addEventListener("click", () => {
+        dom.projectModal.close();
+      });
+
+      dom.reviewForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const name = dom.revName.value.trim();
+        const role = dom.revRole.value.trim();
+        const rating = Number(dom.revRating.value);
+        const text = dom.revText.value.trim();
+        if (!name || !role || !text) return;
+
+        saveReview({ name, role, rating, text });
+        event.target.reset();
+        applyTranslations();
+        renderReviews();
+      });
+
+      [dom.calcType, dom.calcBooking, dom.calcBot].forEach(control => {
+        control.addEventListener("change", () => updateCalculator(true));
+      });
+
+      dom.leadForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const t = TRANSLATIONS[state.lang];
+        const name = dom.leadName.value.trim();
+        const niche = dom.leadNiche.value;
+        const total = dom.calcTotal.textContent;
+        const extras = [
+          dom.calcBooking.checked ? t.extraBooking : "",
+          dom.calcBot.checked ? t.extraBot : ""
+        ].filter(Boolean).join(", ");
+
+        dom.leadStatus.textContent = t.leadSuccess(name, niche, total, extras);
+        event.target.reset();
+        applyTranslations();
+      });
+    }
+
+    initTheme();
+    bindEvents();
+    renderReviews();
+    applyTranslations();
+    initScrollReveal();
+    initScrollParallax();
+  </script>
+</body>
+</html>
